@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Asif • Birthday Wish Wall 🎉</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap (layout) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Tailwind (utility) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <!-- Particles.js -->
+  <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+
+  <!-- Canvas confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+    :root{
+      --deep:#061226;
+      --accent1:#ff6a00;
+      --accent2:#ee0979;
+      --glass: rgba(255,255,255,0.04);
+      --muted: rgba(255,255,255,0.75);
+    }
+    html,body{height:100%; margin:0; font-family:'Poppins',system-ui, -apple-system, 'Segoe UI', Roboto; background:linear-gradient(135deg,var(--deep), #07102a 60%); color:white;}
+    /* stage */
+    .stage { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; position:relative; }
+    .card {
+      width:100%; max-width:1100px; border-radius:18px; padding:28px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      box-shadow: 0 18px 60px rgba(2,6,23,0.7);
+      border: 1px solid rgba(255,255,255,0.03);
+      position:relative; overflow:hidden;
+    }
+    .gradient-bg{ position:absolute; inset:-20%; background:
+      radial-gradient(40% 40% at 10% 10%, rgba(255,106,0,0.08), transparent 10%),
+      radial-gradient(40% 40% at 90% 90%, rgba(124,58,237,0.06), transparent 10%);
+      filter:blur(48px); transform:scale(1.08); animation: bgRot 18s linear infinite; z-index:0; }
+    @keyframes bgRot{0%{transform:scale(1.06) rotate(0)}50%{transform:scale(1.09) rotate(16deg)}100%{transform:scale(1.06) rotate(0)}}
+        footer p {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 400;
+    margin: 0;
+  }
+  footer a {
+    font-weight: 600;
+  }
+    /* hero */
+    .hero { position:relative; z-index:2; text-align:center; padding:6px 12px; }
+    .logo-badge{ width:56px; height:56px; border-radius:14px; display:inline-grid; place-items:center; font-weight:800;
+      background:linear-gradient(135deg,var(--accent1),var(--accent2)); box-shadow:0 8px 30px rgba(238,9,121,0.12); margin-bottom:8px; }
+    h1{ font-size:clamp(1.6rem,4vw,2.8rem); margin:6px 0; font-weight:800; background:linear-gradient(90deg,#fff,#f2f9ff 30%); -webkit-background-clip:text; color:transparent; }
+    p.lead { color:var(--muted); margin-bottom:6px; }
+
+    /* story lines area */
+    #storyBox{ margin-top:10px; min-height:86px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:8px; }
+    .story-line{ opacity:0; transform:translateY(12px); font-weight:600; font-size:clamp(1rem,2.4vw,1.25rem); color:rgba(255,255,255,0.95); text-align:center; padding:0 14px; }
+
+    /* Wish form */
+    .wish-form{ margin-top:20px; display:flex; gap:10px; align-items:center; justify-content:center; flex-wrap:wrap; z-index:3; }
+    .form-control{ background: rgba(229, 224, 224, 0.932); border:1px solid rgba(255, 255, 255, 0.96); color:white; padding:12px 14px; border-radius:12px; min-width:180px;}
+    .form-message{ min-width:320px; max-width:520px; flex:1 1 320px; height:72px; resize:none; padding:12px 14px; border-radius:12px; background:rgba(255, 255, 255, 0.952); border:1px solid rgba(255,255,255,0.04); color:rgb(9, 9, 9); }
+    .btn-send{ padding:12px 18px; border-radius:999px; font-weight:700; border:none; background:linear-gradient(90deg,var(--accent1),var(--accent2)); box-shadow:0 12px 40px rgba(238,9,121,0.12); color:white; cursor:pointer; }
+
+    /* wish wall */
+    .wall { margin-top:22px; display:flex; gap:12px; flex-wrap:wrap; justify-content:center; z-index:2; }
+    .wish-card {
+      min-width:220px; max-width:360px; background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border: 1px solid rgba(255,255,255,0.04); border-radius:14px; padding:12px 14px; box-shadow: 0 8px 26px rgba(2,6,23,0.45);
+      transform-origin:center center; opacity:0; transform:translateY(18px) scale(.98);
+    }
+    .wish-name { font-weight:700; margin-bottom:6px; color:#fff; }
+    .wish-text { color: rgba(255,255,255,0.92); line-height:1.25; font-size:0.98rem; }
+
+    /* balloons decorative */
+    .balloon { position:absolute; font-size:1.8rem; z-index:1; pointer-events:none; filter: drop-shadow(0 10px 24px rgba(0,0,0,0.45)); }
+
+    /* confetti canvas */
+    #confetti-canvas{ position:fixed; inset:0; z-index:9; pointer-events:none; }
+
+    /* toast */
+    .toast { position:fixed; right:18px; bottom:18px; z-index:30; background:rgba(0,0,0,0.6); color:white; padding:12px 16px; border-radius:12px; box-shadow:0 8px 30px rgba(0,0,0,0.6); display:none; }
+
+    /* responsive tweaks */
+    @media (max-width:720px){
+      .card{ padding:18px; border-radius:14px; }
+      .form-message{ height:92px; }
+      .logo-badge{ width:48px; height:48px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- particles -->
+  <div id="particles-js" style="position:fixed; inset:0; z-index:0;"></div>
+
+  <!-- confetti canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <main class="stage">
+    <div class="card" role="main" aria-label="Asif Birthday Wish Wall">
+      <div class="gradient-bg" aria-hidden="true"></div>
+
+      <div class="hero">
+        <div class="logo-badge">A</div>
+        <h1 id="mainTitle">Asif's Birthday • Wish Wall</h1>
+        <br>
+        <p class="lead">Welcome to my Birthday Wish Wall !</p>
+        <p class="lead">Share your Love, Joy, and Warm Wishes</p>
+
+        <div id="storyBox" aria-live="polite">
+          <div class="story-line" id="s1">Today was brighter because of your wishes ✨</div>
+          <div class="story-line" id="s2">Every message felt like a warm hug 🤗</div>
+        </div>
+
+        <!-- form -->
+        <div class="wish-form" aria-label="Leave a wish">
+          <input id="wisherName" class="form-control" placeholder="Your Name" aria-label="Your name">
+          <input id="wisherHandle" class="form-control" placeholder="Your Instagram Handle" aria-label="Instagram handle (optional)">
+          <textarea id="wisherMessage" class="form-message" placeholder="Write a short wish for Asif..." aria-label="Your wish"></textarea>
+          <button id="sendWish" class="btn-send">Add</button>
+        </div>
+
+        <!-- Wish wall shows posted wishes -->
+        <div class="wall" id="wishWall" aria-live="polite"></div>
+
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <audio id="thankAudio" src="thankyou.mp3"></audio>
+<script>
+/* ========== CONFIG ========== */
+
+/* ========== Particles ========== */
+particlesJS("particles-js", {
+  particles: {
+    number: { value: 55, density: { enable: true, value_area: 900 } },
+    color: { value: ["#ffffff","#ff6a00","#ee0979","#7c3aed"] },
+    shape: { type: "circle" },
+    opacity: { value: 0.07 },
+    size: { value: 3, random: true },
+    move: { enable: true, speed: 1.2, out_mode: "out" },
+    line_linked: { enable: false }
+  },
+  interactivity: { events: { onhover: { enable: false }, onclick: { enable: false } } },
+  retina_detect: true
+});
+
+/* ========== Confetti ========== */
+const confettiCanvas = document.getElementById('confetti-canvas');
+confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight;
+const confettiPop = confetti.create(confettiCanvas, { resize: true, useWorker: true });
+function burst(x=0.5,y=0.35, count=80){
+  confettiPop({ origin:{x,y}, particleCount: count, spread: 80, gravity: 0.6, colors:['#ff6a00','#ee0979','#7c3aed','#ffd166','#06d6a0'] });
+}
+
+/* ========== GSAP intro animation ========== */
+gsap.from("#mainTitle", { opacity:0, y:20, duration:1, ease:"power3.out" });
+gsap.from(".lead", { opacity:0, y:12, duration:1, delay:0.2 });
+gsap.from("#s1", { opacity:0, y:10, duration:0.9, delay:0.6 });
+gsap.from("#s2", { opacity:0, y:10, duration:0.9, delay:1.6 });
+
+/* ========== balloon decorative (infinite) ========== */
+function createBalloon(left, delay=0, size=1){
+  const el = document.createElement('div');
+  el.className = 'balloon';
+  el.style.left = left;
+  el.style.bottom = '-80px';
+  el.style.fontSize = (1.8*size)+'rem';
+  el.innerText = '🎈';
+  document.body.appendChild(el);
+  gsap.to(el, { y: -(window.innerHeight + 200), duration: 12 + Math.random()*6, delay, ease:'power1.out', repeat:-1, repeatDelay: 3 });
+}
+createBalloon('8%',0.4,1.1);
+createBalloon('26%',1.2,0.95);
+createBalloon('62%',0.8,1.2);
+createBalloon('84%',2.0,0.9);
+
+/* ========== Wish Wall logic ========== */
+const sendBtn = document.getElementById('sendWish');
+const nameInput = document.getElementById('wisherName');
+const handleInput = document.getElementById('wisherHandle');
+const messageInput = document.getElementById('wisherMessage');
+const wall = document.getElementById('wishWall');
+const toast = document.getElementById('toast');
+
+function showToast(text, ms=2600){
+  toast.textContent = text; toast.style.display='block';
+  setTimeout(()=> toast.style.display='none', ms);
+}
+
+/* Keep wishes in localStorage */
+const STORAGE_KEY = 'asif_wishes_v1';
+function loadWishes(){ try{ const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : []; }catch(e){ return []; } }
+function saveWishes(list){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }catch(e){} }
+let wishes = loadWishes();
+
+function renderWishCard(wish, index){
+  const card = document.createElement('div');
+  card.className = 'wish-card';
+  card.setAttribute('data-idx', index);
+  card.innerHTML = `
+    <div class="wish-name">${escapeHtml(wish.name)} ${wish.handle ? (' • @' + escapeHtml(wish.handle)) : ''}</div>
+    <div class="wish-text">${escapeHtml(wish.message)}</div>
+    <div style="margin-top:8px; display:flex; gap:8px; justify-content:flex-end;">
+      <button class="btn btn-sm btn-outline-secondary btn-copy" data-idx="${index}" title="Copy wish to clipboard">Copy</button>
+      <button class="btn btn-sm btn-outline-danger btn-delete" data-idx="${index}" title="Delete this wish">Delete</button>
+    </div>`;
+  wall.prepend(card);
+  gsap.to(card, { opacity:1, y:0, duration:0.7, ease:'power3.out' });
+}
+
+function escapeHtml(s=''){ return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;'); }
+
+function addWishToWall(name, handle, message){
+  const wish = { name: name || 'Anonymous', handle: handle||'', message: message || '', created: new Date().toISOString() };
+  wishes.push(wish);
+  if (wishes.length > 200) wishes.shift();
+  saveWishes(wishes);
+  renderWishCard(wish, wishes.length-1);
+
+  // Confetti
+  burst(Math.random()*0.6+0.2, Math.random()*0.3+0.15, 90);
+
+  // Popup
+  const audio = document.getElementById('thankAudio');
+  audio.play().catch(()=>{});
+  Swal.fire({
+    title: 'Thank You so much! 🎉',
+    text: 'Your wish has been added to the wall!',
+    icon: 'success',
+    confirmButtonText: 'Yay!'
+  });
+}
+
+/* initial render */
+function refreshWall(){ wall.innerHTML=''; for(let i=wishes.length-1;i>=0;i--) renderWishCard(wishes[i],i); }
+refreshWall();
+
+/* Send button */
+sendBtn.addEventListener('click', () => {
+  const name = nameInput.value.trim();
+  const handle = handleInput.value.trim();
+  const message = messageInput.value.trim();
+  if(!message || message.length<2){ showToast('Please write a short wish'); return; }
+  addWishToWall(name || 'Anonymous', handle, message);
+  nameInput.value=''; handleInput.value=''; messageInput.value='';
+});
+
+/* Wall buttons (delete & copy) */
+wall.addEventListener('click', async (e)=>{
+  const copyBtn = e.target.closest('.btn-copy');
+  const deleteBtn = e.target.closest('.btn-delete');
+  const ADMIN_KEY = 'asifAdmin123';
+
+  if(copyBtn){
+    const idx=parseInt(copyBtn.getAttribute('data-idx'));
+    const wish=wishes[idx];
+    if(wish){
+      const text = `${wish.message}\n\n— ${wish.name}${wish.handle ? ' (@'+wish.handle+')' : ''}`;
+      navigator.clipboard.writeText(text).then(()=> showToast('Copied to clipboard'));
+    }
+  }
+  else if(deleteBtn){
+    const idx=parseInt(deleteBtn.getAttribute('data-idx'));
+    if(idx>=0){
+      const enteredKey = prompt("Only Asif can delete wishes. Enter secret key:");
+      if(enteredKey===ADMIN_KEY){
+        wishes.splice(idx,1);
+        saveWishes(wishes);
+        refreshWall();
+        showToast('Wish deleted ❌');
+      } else { showToast('Incorrect key ⚠️'); }
+    }
+  }
+});
+
+/* confetti fireworks */
+function fireworks(){
+  const colors = ['#ff6a00','#ee0979','#7c3aed','#ffd166','#06d6a0','#06b6d4','#f43f5e'];
+  setInterval(() => {
+    const x=Math.random();
+    const y=Math.random()*0.5+0.1;
+    const count=50+Math.floor(Math.random()*50);
+    confettiPop({ origin:{x,y}, particleCount: count, spread: 70, gravity: 0.4, ticks: 120, colors: colors, scalar: Math.random()*0.8+0.8 });
+  },1500);
+}
+fireworks();
+// Disable right-click context menu
+document.addEventListener('contextmenu', function(e) {
+  e.preventDefault();
+  alert("Right click is disabled on this page!");
+});
+/* keyboard: enter to send */
+messageInput.addEventListener('keypress', (e)=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendBtn.click(); } });
+</script>
+</body>
+<footer class="w-full py-6 mt-12 text-center text-white/70 flex flex-col items-center gap-2">
+  <p>Made with Love By
+   <button><a href="https://www.instagram.com/mohdasifahmedd" target="_blank" class="text-[#ff6a00] hover:text-[#ee0979] transition-colors">Mohd Asif Ahmed</a></button>
+  </p>
+  <p class="text-xs text-white/50">© 2025 Mohd Asif Ahmed • All Rights Reserved</p>
+</footer>
+</html>
